@@ -30,6 +30,9 @@ class RenameViewModel: ObservableObject {
     private let conflictDetector = ConflictDetector()
     private var cancellables = Set<AnyCancellable>()
     
+    // Track security-scoped resource access for sandboxed apps
+    private var securityScopedAccess: [UUID: Bool] = [:]
+    
     // MARK: - Initialization
     
     init() {
@@ -96,19 +99,62 @@ class RenameViewModel: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
+        panel.canDownloadUbiquitousContents = true
+        panel.canResolveUbiquitousConflicts = true
         
         guard panel.runModal() == .OK else { return }
         
+        // NSOpenPanel을 통해 선택한 파일들은 자동으로 보안 범위 접근 권한이 부여됩니다
+        // 하지만 명시적으로 접근을 시작해야 할 수도 있습니다
         addFiles(from: panel.urls)
     }
     
     /// Add files from URLs (for drag-and-drop)
     func addFiles(from urls: [URL]) {
         for url in urls {
-            // Skip directories
+            // Start accessing security-scoped resource for sandboxed apps
+            // This is required for files accessed via drag-and-drop
+            // Keep access until rename is complete
+            let accessing = url.startAccessingSecurityScopedResource()
+            
+            // Try to access the file to check permissions
             var isDirectory: ObjCBool = false
-            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-                  !isDirectory.boolValue else { continue }
+            let fileExists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+            
+            // If file doesn't exist or is a directory, skip
+            guard fileExists, !isDirectory.boolValue else {
+                // Stop accessing if it's a directory or doesn't exist
+                if accessing {
+                    url.stopAccessingSecurityScopedResource()
+                }
+                continue
+            }
+            
+            // Try to read file attributes to verify access
+            var canAccess = false
+            do {
+                _ = try FileManager.default.attributesOfItem(atPath: url.path)
+                canAccess = true
+            } catch {
+                // File exists but we can't access it - likely a permission issue
+                print("⚠️ Cannot access file: \(url.path)")
+                print("   Error: \(error.localizedDescription)")
+                
+                // Stop accessing if we can't access the file
+                if accessing {
+                    url.stopAccessingSecurityScopedResource()
+                }
+                
+                // Show permission alert if this is a permission error
+                if let nsError = error as NSError?,
+                   (nsError.code == NSFileReadNoPermissionError || 
+                    nsError.code == NSFileWriteNoPermissionError ||
+                    error.localizedDescription.lowercased().contains("permission") ||
+                    error.localizedDescription.lowercased().contains("권한")) {
+                    showingPermissionAlert = true
+                }
+                continue
+            }
             
             // Normalize URL for comparison (handles symlinks, relative paths, etc.)
             let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
@@ -120,15 +166,31 @@ class RenameViewModel: ObservableObject {
             }
             
             // Skip if file is already in the list
-            guard !isDuplicate else { continue }
+            guard !isDuplicate else {
+                // Stop accessing if duplicate
+                if accessing {
+                    url.stopAccessingSecurityScopedResource()
+                }
+                continue
+            }
             
             do {
                 let fileItem = try FileItem.from(url: url)
                 var newItem = fileItem
                 newItem.displayOrderIndex = fileItems.count
                 fileItems.append(newItem)
+                
+                // Store security-scoped access state
+                if accessing {
+                    securityScopedAccess[newItem.id] = true
+                }
             } catch {
-                // Skip files that can't be processed
+                // Stop accessing if file can't be processed
+                if accessing {
+                    url.stopAccessingSecurityScopedResource()
+                }
+                print("⚠️ Failed to create FileItem for: \(url.path)")
+                print("   Error: \(error.localizedDescription)")
                 continue
             }
         }
@@ -138,6 +200,12 @@ class RenameViewModel: ObservableObject {
     
     /// Remove file from list
     func removeFile(_ fileItem: FileItem) {
+        // Stop accessing security-scoped resource when removing file
+        if securityScopedAccess[fileItem.id] == true {
+            fileItem.originalPath.stopAccessingSecurityScopedResource()
+            securityScopedAccess.removeValue(forKey: fileItem.id)
+        }
+        
         fileItems.removeAll { $0.id == fileItem.id }
         updateDisplayOrderIndices()
         generatePreview()
@@ -312,12 +380,30 @@ class RenameViewModel: ObservableObject {
         // Keep only failed items in the list for potential retry
         if result.successCount > 0 {
             let failedItemIds = Set(result.failedItems.map { $0.fileItem.id })
+            let removedItems = fileItems.filter { !failedItemIds.contains($0.id) }
+            
+            // Stop accessing security-scoped resources for removed items
+            for item in removedItems {
+                if securityScopedAccess[item.id] == true {
+                    item.originalPath.stopAccessingSecurityScopedResource()
+                    securityScopedAccess.removeValue(forKey: item.id)
+                }
+            }
+            
             fileItems.removeAll { !failedItemIds.contains($0.id) } // Remove all items except failed ones
             
             // Update display order indices for remaining items
             updateDisplayOrderIndices()
         } else if result.failureCount == 0 {
             // All files renamed successfully - clear the file list
+            // Stop accessing all security-scoped resources
+            for item in fileItems {
+                if securityScopedAccess[item.id] == true {
+                    item.originalPath.stopAccessingSecurityScopedResource()
+                }
+            }
+            securityScopedAccess.removeAll()
+            
             fileItems.removeAll()
             previewResults.removeAll()
         }

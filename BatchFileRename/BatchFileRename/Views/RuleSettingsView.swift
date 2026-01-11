@@ -48,6 +48,13 @@ struct RuleSettingsView: View {
                         Text(option.displayName).tag(option)
                     }
                 }
+                .pickerStyle(.segmented)
+                
+                if !viewModel.renameRule.prefix.isEmpty {
+                    Text("Preview: \(viewModel.renameRule.prefix)\(viewModel.renameRule.separator.separatorString)001")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
             }
             
             Section("Options") {
