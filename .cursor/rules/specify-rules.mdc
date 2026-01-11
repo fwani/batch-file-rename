@@ -1,0 +1,29 @@
+# change-file-name Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-01-11
+
+## Active Technologies
+
+- Swift 5.9+ (compatible with macOS 13+ for SwiftUI features) + SwiftUI, Foundation (FileManager, URL, NSOpenPanel), Combine (for reactive preview updates) (001-batch-file-rename)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+# Add commands for Swift 5.9+ (compatible with macOS 13+ for SwiftUI features)
+
+## Code Style
+
+Swift 5.9+ (compatible with macOS 13+ for SwiftUI features): Follow standard conventions
+
+## Recent Changes
+
+- 001-batch-file-rename: Added Swift 5.9+ (compatible with macOS 13+ for SwiftUI features) + SwiftUI, Foundation (FileManager, URL, NSOpenPanel), Combine (for reactive preview updates)
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->
