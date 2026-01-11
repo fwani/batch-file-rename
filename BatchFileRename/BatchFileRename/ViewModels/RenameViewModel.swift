@@ -110,6 +110,18 @@ class RenameViewModel: ObservableObject {
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
                   !isDirectory.boolValue else { continue }
             
+            // Normalize URL for comparison (handles symlinks, relative paths, etc.)
+            let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
+            
+            // Check for duplicates by comparing normalized paths
+            let isDuplicate = fileItems.contains { existingItem in
+                let existingNormalizedURL = existingItem.originalPath.standardizedFileURL.resolvingSymlinksInPath()
+                return existingNormalizedURL.path == normalizedURL.path
+            }
+            
+            // Skip if file is already in the list
+            guard !isDuplicate else { continue }
+            
             do {
                 let fileItem = try FileItem.from(url: url)
                 var newItem = fileItem
