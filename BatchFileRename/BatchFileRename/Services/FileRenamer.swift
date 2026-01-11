@@ -108,19 +108,27 @@ struct FileRenamer {
         var result = RenameOperationResult(totalFiles: fileItems.count)
         
         // Pass 1: Rename to temporary names
-        var tempURLs: [(FileItem, URL)] = []
+        var tempURLs: [(FileItem, URL, Bool)] = [] // (FileItem, tempURL, isSecurityScoped)
         var failedInPass1: [FileItem] = []
         
         for (index, fileItem) in fileItems.enumerated() {
             let sourceURL = fileItem.originalPath
+            
+            // Start accessing security-scoped resource for sandboxed apps
+            let accessing = sourceURL.startAccessingSecurityScopedResource()
+            
             let directoryURL = sourceURL.deletingLastPathComponent()
             let tempFilename = sourceURL.lastPathComponent + ".tmp_rename_\(UUID().uuidString)"
             let tempURL = directoryURL.appendingPathComponent(tempFilename)
             
             do {
                 try fileManager.moveItem(at: sourceURL, to: tempURL)
-                tempURLs.append((fileItem, tempURL))
+                tempURLs.append((fileItem, tempURL, accessing))
             } catch {
+                // Stop accessing if we failed
+                if accessing {
+                    sourceURL.stopAccessingSecurityScopedResource()
+                }
                 failedInPass1.append(fileItem)
                 let renameError = mapError(error, path: sourceURL.path)
                 result.addFailure(fileItem: fileItem, error: renameError)
@@ -134,7 +142,7 @@ struct FileRenamer {
         }
         
         // Pass 2: Rename from temporary names to final names
-        for (index, (fileItem, tempURL)) in tempURLs.enumerated() {
+        for (index, (fileItem, tempURL, isSecurityScoped)) in tempURLs.enumerated() {
             let finalIndex = fileItems.firstIndex { $0.id == fileItem.id } ?? index
             let newName = renameRule.generateFilename(
                 for: finalIndex,
@@ -154,6 +162,12 @@ struct FileRenamer {
                 
                 let renameError = mapError(error, path: finalURL.path)
                 result.addFailure(fileItem: fileItem, error: renameError)
+            }
+            
+            // Stop accessing security-scoped resource after rename
+            if isSecurityScoped {
+                let originalURL = fileItem.originalPath
+                originalURL.stopAccessingSecurityScopedResource()
             }
             
             // Report progress (50-100% after pass 2)

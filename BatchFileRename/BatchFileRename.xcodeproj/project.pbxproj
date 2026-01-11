@@ -253,8 +253,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2ZM4623N9G;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_FILE_ACCESS_DOWNLOADS_FOLDER = readwrite;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
 				ENABLE_PREVIEWS = YES;
@@ -266,10 +265,15 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FileRenamer;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSUserSelectedFilesUsageDescription = "파일 이름을 변경하기 위해 선택한 파일에 접근해야 합니다.";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "바탕화면의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "문서 폴더의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "다운로드 폴더의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSRemovableVolumesUsageDescription = "외장 드라이브의 파일 이름을 변경하기 위해 접근이 필요합니다.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -298,8 +302,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2ZM4623N9G;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_FILE_ACCESS_DOWNLOADS_FOLDER = readwrite;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
 				ENABLE_PREVIEWS = YES;
@@ -311,10 +314,15 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FileRenamer;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSUserSelectedFilesUsageDescription = "파일 이름을 변경하기 위해 선택한 파일에 접근해야 합니다.";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "바탕화면의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "문서 폴더의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "다운로드 폴더의 파일 이름을 변경하기 위해 접근이 필요합니다.";
+				INFOPLIST_KEY_NSRemovableVolumesUsageDescription = "외장 드라이브의 파일 이름을 변경하기 위해 접근이 필요합니다.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
