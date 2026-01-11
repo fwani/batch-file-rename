@@ -7,7 +7,7 @@
 
 ## Summary
 
-A macOS desktop application for batch renaming files with a consistent naming pattern. Users can add files via drag-and-drop or file selection, configure rename rules (prefix, numbering sequence, padding, separator), preview changes with validation, and safely apply renames using a 2-pass approach to prevent conflicts.
+A macOS desktop application for batch renaming files with a consistent naming pattern. Users can add files via drag-and-drop or file selection, configure rename rules (prefix, numbering sequence, padding, separator), preview changes with validation, and safely apply renames using a 2-pass approach to prevent conflicts. The application provides user-friendly error handling, including permission denial alerts that guide users to System Settings/Security & Privacy when file access is restricted.
 
 Technical approach: Native macOS app using SwiftUI framework, leveraging Foundation framework for file operations, with background task processing for bulk operations to maintain UI responsiveness.
 
@@ -28,7 +28,8 @@ Technical approach: Native macOS app using SwiftUI framework, leveraging Foundat
 - UI must remain responsive during bulk operations (background tasks)
 - 2-pass rename approach required for safety (prevents cross-rename conflicts)
 - File access via user-selected files only (NSOpenPanel)
-- macOS filename restrictions must be validated  
+- macOS filename restrictions must be validated
+- Permission denied errors must display user-friendly alerts directing users to System Settings/Security & Privacy (FR-020)  
 **Scale/Scope**: 
 - Support hundreds to thousands of files in a single batch
 - Single window application with split view layout

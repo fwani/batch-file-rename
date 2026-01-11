@@ -205,6 +205,7 @@
 - Define custom error enum: `FileRenameError` with cases (permissionDenied, diskFull, fileInUse, invalidFilename, etc.)
 - Wrap `FileManager.moveItem` calls in `do-catch`
 - Collect errors during batch operation, continue with remaining files
+- Display user-friendly alert/notification when permission is denied, directing users to System Settings/Security & Privacy (FR-020)
 - Report all errors to user with specific reasons (FR-014)
 
 ---

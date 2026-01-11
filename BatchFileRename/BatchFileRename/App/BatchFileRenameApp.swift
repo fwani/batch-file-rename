@@ -2,7 +2,7 @@
 //  BatchFileRenameApp.swift
 //  BatchFileRename
 //
-//  Created by 이효빈 on 1/11/26.
+//  Created on 2026-01-11.
 //
 
 import SwiftUI
@@ -13,5 +13,7 @@ struct BatchFileRenameApp: App {
         WindowGroup {
             ContentView()
         }
+        .windowStyle(.automatic)
+        .defaultSize(width: 1000, height: 700)
     }
 }

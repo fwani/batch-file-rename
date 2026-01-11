@@ -24,10 +24,10 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create Xcode project "BatchFileRename" (macOS App template, SwiftUI, Swift)
-- [ ] T002 [P] Create project directory structure: App/, Models/, Services/, Views/, ViewModels/ under BatchFileRename/BatchFileRename/
-- [ ] T003 [P] Create test target BatchFileRenameTests with directory structure
-- [ ] T004 Configure project settings: macOS 13+ deployment target, Swift 5.9+ language version
+- [X] T001 Create Xcode project "BatchFileRename" (macOS App template, SwiftUI, Swift)
+- [X] T002 [P] Create project directory structure: App/, Models/, Services/, Views/, ViewModels/ under BatchFileRename/BatchFileRename/
+- [X] T003 [P] Create test target BatchFileRenameTests with directory structure
+- [X] T004 Configure project settings: macOS 13+ deployment target, Swift 5.9+ language version
 
 ---
 
@@ -37,12 +37,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 [P] Create FileItem model in BatchFileRename/BatchFileRename/Models/FileItem.swift
-- [ ] T006 [P] Create RenameRule model in BatchFileRename/BatchFileRename/Models/RenameRule.swift
-- [ ] T007 [P] Create PreviewResult model in BatchFileRename/BatchFileRename/Models/PreviewResult.swift
-- [ ] T008 [P] Create RenameOperationResult model in BatchFileRename/BatchFileRename/Models/RenameOperationResult.swift
-- [ ] T009 [P] Create FilenameValidator service in BatchFileRename/BatchFileRename/Services/FilenameValidator.swift
-- [ ] T010 Create RenameViewModel in BatchFileRename/BatchFileRename/ViewModels/RenameViewModel.swift (depends on T005-T008)
+- [X] T005 [P] Create FileItem model in BatchFileRename/BatchFileRename/Models/FileItem.swift
+- [X] T006 [P] Create RenameRule model in BatchFileRename/BatchFileRename/Models/RenameRule.swift
+- [X] T007 [P] Create PreviewResult model in BatchFileRename/BatchFileRename/Models/PreviewResult.swift
+- [X] T008 [P] Create RenameOperationResult model in BatchFileRename/BatchFileRename/Models/RenameOperationResult.swift
+- [X] T009 [P] Create FilenameValidator service in BatchFileRename/BatchFileRename/Services/FilenameValidator.swift
+- [X] T010 Create RenameViewModel in BatchFileRename/BatchFileRename/ViewModels/RenameViewModel.swift (depends on T005-T008)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -56,18 +56,18 @@
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] Create BatchFileRenameApp entry point in BatchFileRename/BatchFileRename/App/BatchFileRenameApp.swift
-- [ ] T012 [US1] Implement file addition logic in RenameViewModel (drag-and-drop and file selection via NSOpenPanel)
-- [ ] T013 [US1] Create RuleSettingsView in BatchFileRename/BatchFileRename/Views/RuleSettingsView.swift (prefix, start, step, padding, separator, extension toggle inputs)
-- [ ] T014 [US1] Implement preview generation logic in RenameViewModel (generate new filenames based on RenameRule formula)
-- [ ] T015 [US1] Create PreviewView in BatchFileRename/BatchFileRename/Views/PreviewView.swift (table showing original name, new name, status)
-- [ ] T016 [US1] Implement real-time preview updates in RenameViewModel using Combine (debounce text input)
-- [ ] T017 [US1] Create FileRenamer service in BatchFileRename/BatchFileRename/Services/FileRenamer.swift (basic rename, no 2-pass yet)
-- [ ] T018 [US1] Create FileListView in BatchFileRename/BatchFileRename/Views/FileListView.swift (display file list with columns: filename, path, extension)
-- [ ] T019 [US1] Implement basic filename validation in RenameViewModel (use FilenameValidator, mark invalid in preview)
-- [ ] T020 [US1] Create ContentView in BatchFileRename/BatchFileRename/Views/ContentView.swift (main layout: file list, rule settings, preview)
-- [ ] T021 [US1] Implement "Apply" button logic in RenameViewModel (execute rename, show success/failure count)
-- [ ] T022 [US1] Create ResultView in BatchFileRename/BatchFileRename/Views/ResultView.swift (display rename operation results)
+- [X] T011 [US1] Create BatchFileRenameApp entry point in BatchFileRename/BatchFileRename/App/BatchFileRenameApp.swift
+- [X] T012 [US1] Implement file addition logic in RenameViewModel (drag-and-drop and file selection via NSOpenPanel)
+- [X] T013 [US1] Create RuleSettingsView in BatchFileRename/BatchFileRename/Views/RuleSettingsView.swift (prefix, start, step, padding, separator, extension toggle inputs)
+- [X] T014 [US1] Implement preview generation logic in RenameViewModel (generate new filenames based on RenameRule formula)
+- [X] T015 [US1] Create PreviewView in BatchFileRename/BatchFileRename/Views/PreviewView.swift (table showing original name, new name, status)
+- [X] T016 [US1] Implement real-time preview updates in RenameViewModel using Combine (debounce text input)
+- [X] T017 [US1] Create FileRenamer service in BatchFileRename/BatchFileRename/Services/FileRenamer.swift (basic rename, no 2-pass yet)
+- [X] T018 [US1] Create FileListView in BatchFileRename/BatchFileRename/Views/FileListView.swift (display file list with columns: filename, path, extension)
+- [X] T019 [US1] Implement basic filename validation in RenameViewModel (use FilenameValidator, mark invalid in preview)
+- [X] T020 [US1] Create ContentView in BatchFileRename/BatchFileRename/Views/ContentView.swift (main layout: file list, rule settings, preview)
+- [X] T021 [US1] Implement "Apply" button logic in RenameViewModel (execute rename, show success/failure count)
+- [X] T022 [US1] Create ResultView in BatchFileRename/BatchFileRename/Views/ResultView.swift (display rename operation results)
 
 **Checkpoint**: At this point, User Story 1 should be fully functional - users can add files, set rules, preview, and rename with basic validation
 
@@ -81,11 +81,11 @@
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Implement file list sorting in RenameViewModel (by name, creation date, modification date with ascending/descending)
-- [ ] T024 [US2] Add sort options UI to FileListView (sort buttons/dropdown)
-- [ ] T025 [US2] Implement drag-and-drop reordering in FileListView using SwiftUI onMove modifier
-- [ ] T026 [US2] Update displayOrderIndex in FileItem when files are reordered
-- [ ] T027 [US2] Trigger preview recalculation when file list order changes (update numbering sequence)
+- [X] T023 [US2] Implement file list sorting in RenameViewModel (by name, creation date, modification date with ascending/descending)
+- [X] T024 [US2] Add sort options UI to FileListView (sort buttons/dropdown)
+- [X] T025 [US2] Implement drag-and-drop reordering in FileListView using SwiftUI onMove modifier
+- [X] T026 [US2] Update displayOrderIndex in FileItem when files are reordered
+- [X] T027 [US2] Trigger preview recalculation when file list order changes (update numbering sequence)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently - file list can be sorted and reordered with preview updates
 
@@ -99,19 +99,20 @@
 
 ### Implementation for User Story 3
 
-- [ ] T028 [US3] Create ConflictDetector service in BatchFileRename/BatchFileRename/Services/ConflictDetector.swift
-- [ ] T029 [US3] Implement batch-internal conflict detection in ConflictDetector (detect duplicate target names within batch)
-- [ ] T030 [US3] Implement filesystem conflict detection in ConflictDetector (check if target path exists)
-- [ ] T031 [US3] Integrate ConflictDetector into RenameViewModel preview generation (update PreviewResult status)
-- [ ] T032 [US3] Update PreviewView to display conflict reasons in status column
-- [ ] T033 [US3] Implement "Apply" button disable logic when conflicts or invalid filenames exist (FR-012)
-- [ ] T034 [US3] Update FileRenamer service to implement 2-pass rename approach (temporary names first, then final names)
-- [ ] T035 [US3] Implement error handling in FileRenamer (collect errors, continue with remaining files)
-- [ ] T036 [US3] Update RenameOperationResult to include detailed failure reasons (errorReason for each failed item)
-- [ ] T037 [US3] Update ResultView to display detailed failure information (list of failed items with reasons)
-- [ ] T038 [US3] Implement background task processing in RenameViewModel for file operations (Task.detached to prevent UI blocking)
+- [X] T028 [US3] Create ConflictDetector service in BatchFileRename/BatchFileRename/Services/ConflictDetector.swift
+- [X] T029 [US3] Implement batch-internal conflict detection in ConflictDetector (detect duplicate target names within batch)
+- [X] T030 [US3] Implement filesystem conflict detection in ConflictDetector (check if target path exists)
+- [X] T031 [US3] Integrate ConflictDetector into RenameViewModel preview generation (update PreviewResult status)
+- [X] T032 [US3] Update PreviewView to display conflict reasons in status column
+- [X] T033 [US3] Implement "Apply" button disable logic when conflicts or invalid filenames exist (FR-012)
+- [X] T034 [US3] Update FileRenamer service to implement 2-pass rename approach (temporary names first, then final names)
+- [X] T035 [US3] Implement error handling in FileRenamer (collect errors, continue with remaining files)
+- [X] T036 [US3] Update RenameOperationResult to include detailed failure reasons (errorReason for each failed item)
+- [X] T037 [US3] Update ResultView to display detailed failure information (list of failed items with reasons)
+- [X] T038 [US3] Implement background task processing in RenameViewModel for file operations (Task.detached to prevent UI blocking)
+- [X] T039 [US3] Implement user-friendly permission alert in RenameViewModel when permission denied errors occur (display alert dialog directing users to System Settings/Security & Privacy) (FR-020) - BatchFileRename/BatchFileRename/ViewModels/RenameViewModel.swift
 
-**Checkpoint**: All user stories should now be independently functional - full validation, conflict detection, safe 2-pass renames, and detailed error reporting
+**Checkpoint**: All user stories should now be independently functional - full validation, conflict detection, safe 2-pass renames, detailed error reporting, and user-friendly permission alerts
 
 ---
 
@@ -119,14 +120,14 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T039 [P] Add error handling for file access permissions (graceful error messages)
-- [ ] T040 [P] Optimize preview generation performance for large file lists (1000+ files, updates within 1 second)
-- [ ] T041 [P] Add progress indication for rename operations (progress bar/counter)
-- [ ] T042 Improve UI responsiveness during bulk operations (ensure background tasks don't block UI)
-- [ ] T043 [P] Handle edge cases: files without extensions, empty file list, very long filenames
-- [ ] T044 [P] Add user-friendly error messages throughout the application
-- [ ] T045 Code cleanup and refactoring (extract common logic, improve code organization)
-- [ ] T046 Run quickstart.md validation (verify implementation matches quickstart guide)
+- [X] T040 [P] Add error handling for file access permissions (graceful error messages)
+- [X] T041 [P] Optimize preview generation performance for large file lists (1000+ files, updates within 1 second)
+- [X] T042 [P] Add progress indication for rename operations (progress bar/counter)
+- [X] T043 [P] Improve UI responsiveness during bulk operations (ensure background tasks don't block UI)
+- [X] T044 [P] Handle edge cases: files without extensions, empty file list, very long filenames
+- [X] T045 [P] Add user-friendly error messages throughout the application
+- [X] T046 [P] Code cleanup and refactoring (extract common logic, improve code organization)
+- [X] T047 [P] Run quickstart.md validation (verify implementation matches quickstart guide)
 
 ---
 
@@ -160,7 +161,7 @@
 - All Foundational model tasks marked [P] can run in parallel (T005-T009)
 - Once Foundational phase completes, User Story 1 can start
 - User Story 2 and User Story 3 can be worked on in parallel after User Story 1 (different areas: sorting vs validation)
-- Polish tasks marked [P] can run in parallel (T039, T040, T041, T043, T044)
+- Polish tasks marked [P] can run in parallel (T040, T041, T043, T044, T045)
 
 ---
 

@@ -67,6 +67,8 @@
 
 5. **Given** 파일명 변경이 부분적으로 실패한 상태에서, **When** 변경 작업이 완료되면, **Then** 성공 개수와 실패 개수가 표시되고, 실패한 항목과 실패 이유가 표시됩니다.
 
+6. **Given** 파일 접근 권한이 거부된 상태에서, **When** 사용자가 파일을 리네임하려고 하면, **Then** 시스템은 사용자에게 폴더 접근 권한을 System Settings/Security & Privacy에서 부여해야 한다는 안내 알림을 표시합니다.
+
 ---
 
 ### Edge Cases
@@ -102,6 +104,7 @@
 - **FR-017**: System MUST handle bulk file operations (hundreds to thousands of files) without blocking the UI
 - **FR-018**: System MUST perform rename operations in background tasks to maintain UI responsiveness
 - **FR-019**: System MUST respect platform file access permissions (user-selected files via standard file selection dialog)
+- **FR-020**: System MUST display a user-friendly notification/alert when file access permission is denied, explaining that the user needs to grant folder access permissions via System Settings/Security & Privacy
 
 ### Key Entities *(include if feature involves data)*
 
