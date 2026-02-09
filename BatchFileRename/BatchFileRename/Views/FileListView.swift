@@ -14,7 +14,7 @@ struct FileListView: View {
     var body: some View {
         VStack {
             HStack {
-                Button("Add Files...") {
+                Button(String(localized: "ui.button.addFiles")) {
                     viewModel.addFiles()
                 }
                 Spacer()
@@ -34,10 +34,10 @@ struct FileListView: View {
                             }
                         }
                     } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
+                        Label(String(localized: "ui.button.sort"), systemImage: "arrow.up.arrow.down")
                     }
                     
-                    Button("Remove All") {
+                    Button(String(localized: "ui.button.removeAll")) {
                         viewModel.fileItems.removeAll()
                         viewModel.generatePreview()
                     }
@@ -52,10 +52,10 @@ struct FileListView: View {
                     Image(systemName: "doc.badge.plus")
                         .font(.system(size: 48))
                         .foregroundColor(.secondary)
-                    Text("No files selected")
+                    Text(String(localized: "ui.emptyState.noFiles"))
                         .font(.headline)
                         .foregroundColor(.secondary)
-                    Text("Drag files here or click \"Add Files...\"")
+                    Text(String(localized: "ui.emptyState.dragFiles"))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
@@ -63,7 +63,9 @@ struct FileListView: View {
             } else {
                 List {
                     ForEach(viewModel.fileItems) { item in
-                        FileItemRow(item: item)
+                        FileItemRow(item: item) {
+                            viewModel.removeFile(item)
+                        }
                     }
                     .onDelete { indexSet in
                         for index in indexSet {
@@ -101,26 +103,39 @@ struct FileListView: View {
 
 struct FileItemRow: View {
     let item: FileItem
+    let onDelete: () -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(item.originalFilename)
-                .font(.headline)
-            HStack {
-                Text(item.originalPath.deletingLastPathComponent().path)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                Spacer()
-                if let ext = item.extension {
-                    Text(ext)
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.originalFilename)
+                    .font(.headline)
+                HStack {
+                    Text(item.originalPath.deletingLastPathComponent().path)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.secondary.opacity(0.2))
-                        .cornerRadius(4)
+                    Spacer()
+                    if let ext = item.extension {
+                        Text(ext)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.secondary.opacity(0.2))
+                            .cornerRadius(4)
+                    }
                 }
             }
+            
+            Spacer()
+            
+            Button(action: onDelete) {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundColor(.red)
+                    .font(.system(size: 18))
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "ui.button.removeFile"))
         }
         .padding(.vertical, 4)
     }

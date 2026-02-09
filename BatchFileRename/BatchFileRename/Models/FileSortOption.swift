@@ -19,11 +19,11 @@ enum FileSortOption: String, CaseIterable, Identifiable {
     
     var displayName: String {
         switch self {
-        case .nameAscending: return "Name (A-Z)"
-        case .nameDescending: return "Name (Z-A)"
-        case .creationDate: return "Creation Date"
-        case .modificationDate: return "Modification Date"
-        case .custom: return "Custom Order"
+        case .nameAscending: return String(localized: "sort.nameAscending")
+        case .nameDescending: return String(localized: "sort.nameDescending")
+        case .creationDate: return String(localized: "sort.creationDate")
+        case .modificationDate: return String(localized: "sort.modificationDate")
+        case .custom: return String(localized: "sort.custom")
         }
     }
 }

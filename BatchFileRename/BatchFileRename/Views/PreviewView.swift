@@ -12,9 +12,36 @@ struct PreviewView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Preview")
-                .font(.headline)
-                .padding(.horizontal)
+            HStack {
+                Text(String(localized: "ui.title.preview"))
+                    .font(.headline)
+                Spacer()
+                if !viewModel.previewResults.isEmpty {
+                    HStack(spacing: 12) {
+                        let okCount = viewModel.previewResults.filter { $0.status == .ok }.count
+                        let conflictCount = viewModel.previewResults.filter { $0.status == .conflict }.count
+                        let invalidCount = viewModel.previewResults.filter { $0.status == .invalid }.count
+                        
+                        if okCount > 0 {
+                            Label("\(okCount)", systemImage: "checkmark.circle.fill")
+                                .foregroundColor(.green)
+                                .font(.caption)
+                        }
+                        if conflictCount > 0 {
+                            Label("\(conflictCount)", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundColor(.orange)
+                                .font(.caption)
+                        }
+                        if invalidCount > 0 {
+                            Label("\(invalidCount)", systemImage: "xmark.circle.fill")
+                                .foregroundColor(.red)
+                                .font(.caption)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.top, 8)
             
             if viewModel.previewResults.isEmpty {
                 Spacer()
@@ -22,10 +49,10 @@ struct PreviewView: View {
                     Image(systemName: "eye.slash")
                         .font(.system(size: 32))
                         .foregroundColor(.secondary)
-                    Text("No preview available")
+                    Text(String(localized: "ui.emptyState.noPreview"))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
-                    Text("Add files and configure rename rules")
+                    Text(String(localized: "ui.emptyState.configureRules"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -33,23 +60,23 @@ struct PreviewView: View {
                 Spacer()
             } else {
                 Table(viewModel.previewResults) {
-                    TableColumn("Original Name") { result in
+                    TableColumn(String(localized: "ui.tableColumn.originalName")) { result in
                         Text(result.originalName)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .width(min: 200, ideal: 250)
+                    .width(min: 180, ideal: 220)
                     
-                    TableColumn("New Name") { result in
+                    TableColumn(String(localized: "ui.tableColumn.newName")) { result in
                         Text(result.newName)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .width(min: 200, ideal: 250)
+                    .width(min: 180, ideal: 220)
                     
-                    TableColumn("Status") { result in
+                    TableColumn(String(localized: "ui.tableColumn.status")) { result in
                         StatusBadge(status: result.status, reason: result.conflictReason)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .width(min: 150, ideal: 200)
+                    .width(min: 180, ideal: 220)
                 }
                 .tableStyle(.bordered)
             }
@@ -59,7 +86,7 @@ struct PreviewView: View {
                 if viewModel.isProcessing {
                     VStack(alignment: .leading, spacing: 4) {
                         ProgressView(value: viewModel.renameProgress) {
-                            Text("Renaming files...")
+                            Text(String(localized: "ui.progress.renaming"))
                                 .font(.caption)
                         }
                         Text("\(Int(viewModel.renameProgress * 100))%")
@@ -71,7 +98,7 @@ struct PreviewView: View {
                 
                 HStack {
                     Spacer()
-                    Button("Apply Rename") {
+                    Button(String(localized: "ui.button.applyRename")) {
                         Task {
                             await viewModel.applyRename()
                         }
@@ -114,9 +141,9 @@ struct StatusBadge: View {
     
     private var statusText: String {
         switch status {
-        case .ok: return "OK"
-        case .conflict: return "Conflict"
-        case .invalid: return "Invalid"
+        case .ok: return String(localized: "ui.status.ok")
+        case .conflict: return String(localized: "ui.status.conflict")
+        case .invalid: return String(localized: "ui.status.invalid")
         }
     }
 }

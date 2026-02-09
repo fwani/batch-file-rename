@@ -21,24 +21,24 @@ enum FileRenameError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionDenied(let path):
-            return "파일 접근 권한이 거부되었습니다. System Settings > Privacy & Security에서 폴더 접근 권한을 부여해주세요."
+            return String(localized: "error.permissionDenied")
         case .diskFull:
-            return "디스크 공간이 부족합니다. 일부 파일을 삭제하거나 다른 위치로 이동해주세요."
+            return String(localized: "error.diskFull")
         case .fileInUse(let path):
-            return "파일이 사용 중입니다: \(URL(fileURLWithPath: path).lastPathComponent). 다른 프로그램에서 파일을 닫고 다시 시도해주세요."
+            return String(format: String(localized: "error.fileInUse"), URL(fileURLWithPath: path).lastPathComponent)
         case .invalidFilename(let filename):
-            return "유효하지 않은 파일명입니다: \(filename). 파일명에 특수 문자(/)가 포함되어 있거나 너무 깁니다."
+            return String(format: String(localized: "error.invalidFilename"), filename)
         case .sourceFileNotFound(let path):
-            return "원본 파일을 찾을 수 없습니다: \(URL(fileURLWithPath: path).lastPathComponent). 파일이 이동되었거나 삭제되었을 수 있습니다."
+            return String(format: String(localized: "error.sourceFileNotFound"), URL(fileURLWithPath: path).lastPathComponent)
         case .targetPathExists(let path):
-            return "대상 파일이 이미 존재합니다: \(URL(fileURLWithPath: path).lastPathComponent). 다른 이름을 사용해주세요."
+            return String(format: String(localized: "error.targetPathExists"), URL(fileURLWithPath: path).lastPathComponent)
         case .operationCancelled:
-            return "작업이 취소되었습니다."
+            return String(localized: "error.operationCancelled")
         case .unknownError(let underlying):
             if let error = underlying as? Error {
-                return "알 수 없는 오류가 발생했습니다: \(error.localizedDescription)"
+                return String(format: String(localized: "error.unknown"), error.localizedDescription)
             } else {
-                return "알 수 없는 오류가 발생했습니다: \(underlying)"
+                return String(format: String(localized: "error.unknown"), String(describing: underlying))
             }
         }
     }

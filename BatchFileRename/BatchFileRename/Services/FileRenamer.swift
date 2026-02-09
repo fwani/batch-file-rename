@@ -80,15 +80,6 @@ struct FileRenamer {
             try fileManager.moveItem(at: sourceURL, to: targetURL)
             return targetURL
         } catch {
-            if let nsError = error as NSError? {
-                if nsError.code == NSFileWriteFileExistsError {
-                    throw FileRenameError.targetPathExists(path: targetURL.path)
-                } else if nsError.code == NSFileReadNoPermissionError || nsError.code == NSFileWriteNoPermissionError {
-                    throw FileRenameError.permissionDenied(path: sourceURL.path)
-                } else if nsError.domain == NSPOSIXErrorDomain && nsError.code == Int32(ENOSPC) {
-                    throw FileRenameError.diskFull
-                }
-            }
             let mappedError = mapError(error, path: sourceURL.path)
             throw mappedError
         }

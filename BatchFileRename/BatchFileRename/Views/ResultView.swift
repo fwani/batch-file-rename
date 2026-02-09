@@ -13,20 +13,20 @@ struct ResultView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Rename Operation Complete")
+            Text(String(localized: "ui.title.renameComplete"))
                 .font(.title2)
                 .bold()
             
             HStack(spacing: 30) {
-                StatBox(title: "Total", value: "\(result.totalFiles)", color: .blue)
-                StatBox(title: "Success", value: "\(result.successCount)", color: .green)
-                StatBox(title: "Failed", value: "\(result.failureCount)", color: .red)
+                StatBox(title: String(localized: "ui.stat.total"), value: "\(result.totalFiles)", color: .blue)
+                StatBox(title: String(localized: "ui.stat.success"), value: "\(result.successCount)", color: .green)
+                StatBox(title: String(localized: "ui.stat.failed"), value: "\(result.failureCount)", color: .red)
             }
             
             if !result.failedItems.isEmpty {
                 Divider()
                 
-                Text("Failed Items")
+                Text(String(localized: "ui.title.failedItems"))
                     .font(.headline)
                 
                 ScrollView {
@@ -43,7 +43,7 @@ struct ResultView: View {
             
             HStack {
                 Spacer()
-                Button("Close") {
+                Button(String(localized: "ui.button.close")) {
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)

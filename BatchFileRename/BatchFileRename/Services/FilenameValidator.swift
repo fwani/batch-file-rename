@@ -36,22 +36,22 @@ struct FilenameValidator {
     func validate(filename: String) -> ValidationResult {
         // Empty string check
         if filename.isEmpty {
-            return .invalid("Filename cannot be empty")
+            return .invalid(String(localized: "validation.filenameEmpty"))
         }
         
         // Invalid character check
         if containsInvalidCharacters(filename) {
-            return .invalid("Filename contains invalid characters (e.g., '/')")
+            return .invalid(String(localized: "validation.filenameInvalidChars"))
         }
         
         // Null byte check
         if filename.contains("\0") {
-            return .invalid("Filename contains null bytes")
+            return .invalid(String(localized: "validation.filenameNullBytes"))
         }
         
         // Length check (UTF-8 encoded)
         if let utf8Data = filename.data(using: .utf8), utf8Data.count > maxLength {
-            return .invalid("Filename is too long (maximum \(maxLength) bytes)")
+            return .invalid(String(format: String(localized: "validation.filenameTooLong"), maxLength))
         }
         
         return .valid()

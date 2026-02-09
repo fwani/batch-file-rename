@@ -35,7 +35,7 @@ struct ConflictDetector {
                         originalName: results[index].originalName,
                         newName: results[index].newName,
                         status: .conflict,
-                        conflictReason: "Duplicate target filename in batch"
+                        conflictReason: String(localized: "conflict.duplicateInBatch")
                     )
                 }
             }
@@ -59,7 +59,7 @@ struct ConflictDetector {
                     originalName: results[index].originalName,
                     newName: results[index].newName,
                     status: .conflict,
-                    conflictReason: "File already exists at target path"
+                    conflictReason: String(localized: "conflict.fileExists")
                 )
             }
         }

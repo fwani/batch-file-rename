@@ -15,26 +15,24 @@ struct ContentView: View {
         HSplitView {
             // Left side: File List
             FileListView(viewModel: viewModel)
-                .frame(minWidth: 300, idealWidth: 400)
+                .frame(minWidth: 300, idealWidth: 400, maxWidth: 600)
+                .help(String(localized: "ui.help.addFiles"))
             
-            // Right side: Rules and Preview
-            VStack(spacing: 0) {
-                // Rule Settings
-                RuleSettingsView(viewModel: viewModel)
-                    .frame(height: 300)
-                
-                Divider()
-                
-                // Preview
-                PreviewView(viewModel: viewModel)
-            }
-            .frame(minWidth: 500, idealWidth: 600)
+            // Rule Settings
+            RuleSettingsView(viewModel: viewModel)
+                .frame(minWidth: 350, idealWidth: 400, maxWidth: 500)
+                .help(String(localized: "ui.help.configureRules"))
+            
+            // Preview
+            PreviewView(viewModel: viewModel)
+                .frame(minWidth: 600, idealWidth: 650, maxWidth: 800)
+                .help(String(localized: "ui.help.preview"))
         }
         .sheet(item: $viewModel.operationResult) { result in
             ResultView(result: result)
         }
-        .alert("파일 접근 권한 필요", isPresented: $viewModel.showingPermissionAlert) {
-            Button("시스템 설정 열기") {
+        .alert(String(localized: "ui.alert.permissionTitle"), isPresented: $viewModel.showingPermissionAlert) {
+            Button(String(localized: "ui.button.openSystemSettings")) {
                 // Open System Settings to Privacy & Security
                 // Try different URL schemes for different macOS versions
                 var settingsURL: URL?
@@ -54,9 +52,9 @@ struct ContentView: View {
                     NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/PreferencePanes/Security.prefPane"))
                 }
             }
-            Button("취소", role: .cancel) { }
+            Button(String(localized: "ui.button.cancel"), role: .cancel) { }
         } message: {
-            Text("파일 이름을 변경하려면 파일 접근 권한이 필요합니다.\n\n시스템 설정 > 개인 정보 보호 및 보안 > 전체 디스크 접근 권한에서 이 앱을 추가해주세요.\n\n또는 파일 선택 대화상자를 통해 파일을 선택하면 자동으로 권한이 부여됩니다.")
+            Text(String(localized: "ui.alert.permissionMessage"))
         }
     }
 }

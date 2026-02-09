@@ -50,6 +50,86 @@ class RenameViewModel: ObservableObject {
         }
     }
     
+    /// Stop accessing security-scoped resource for a file item
+    /// - Parameter fileItem: FileItem to stop accessing
+    private func stopAccessingSecurityScopedResource(for fileItem: FileItem) {
+        if securityScopedAccess[fileItem.id] == true {
+            fileItem.originalPath.stopAccessingSecurityScopedResource()
+            securityScopedAccess.removeValue(forKey: fileItem.id)
+        }
+    }
+    
+    /// Stop accessing security-scoped resources for multiple file items
+    /// - Parameter fileItems: Array of FileItems to stop accessing
+    private func stopAccessingSecurityScopedResources(for fileItems: [FileItem]) {
+        for item in fileItems {
+            if securityScopedAccess[item.id] == true {
+                item.originalPath.stopAccessingSecurityScopedResource()
+            }
+        }
+        // Remove all entries from securityScopedAccess for the given items
+        let itemIds = Set(fileItems.map { $0.id })
+        securityScopedAccess = securityScopedAccess.filter { !itemIds.contains($0.key) }
+    }
+    
+    /// Create a PreviewResult for a file item at a given index
+    /// - Parameters:
+    ///   - fileItem: FileItem to create preview for
+    ///   - index: Index of the file item
+    ///   - renameRule: RenameRule to use for generating filename
+    ///   - validator: FilenameValidator to use for validation
+    /// - Returns: PreviewResult for the file item
+    private static func createPreviewResult(
+        for fileItem: FileItem,
+        at index: Int,
+        with renameRule: RenameRule,
+        validator: FilenameValidator
+    ) -> PreviewResult {
+        let newName = renameRule.generateFilename(
+            for: index,
+            originalExtension: fileItem.extension
+        )
+        
+        // Validate filename
+        let validation = validator.validate(filename: newName)
+        let status: PreviewStatus = validation.isValid ? .ok : .invalid
+        let reason = validation.isValid ? nil : validation.errorMessage
+        
+        return PreviewResult(
+            fileItemId: fileItem.id,
+            originalName: fileItem.originalFilename,
+            newName: newName,
+            status: status,
+            conflictReason: reason
+        )
+    }
+    
+    /// Check if an error is a permission error
+    /// - Parameter error: Error to check
+    /// - Returns: true if the error is a permission error
+    private func isPermissionError(_ error: Error) -> Bool {
+        if let nsError = error as NSError? {
+            if nsError.code == NSFileReadNoPermissionError || nsError.code == NSFileWriteNoPermissionError {
+                return true
+            }
+            let errorDesc = error.localizedDescription.lowercased()
+            if errorDesc.contains("permission") || errorDesc.contains("권한") {
+                return true
+            }
+        }
+        return false
+    }
+    
+    /// Check if a FileRenameError is a permission error
+    /// - Parameter error: FileRenameError to check
+    /// - Returns: true if the error is a permission error
+    private func isPermissionError(_ error: FileRenameError) -> Bool {
+        if case .permissionDenied = error {
+            return true
+        }
+        return false
+    }
+    
     // MARK: - File Management
     
     /// Sort file list by selected option
@@ -146,11 +226,7 @@ class RenameViewModel: ObservableObject {
                 }
                 
                 // Show permission alert if this is a permission error
-                if let nsError = error as NSError?,
-                   (nsError.code == NSFileReadNoPermissionError || 
-                    nsError.code == NSFileWriteNoPermissionError ||
-                    error.localizedDescription.lowercased().contains("permission") ||
-                    error.localizedDescription.lowercased().contains("권한")) {
+                if isPermissionError(error) {
                     showingPermissionAlert = true
                 }
                 continue
@@ -201,10 +277,7 @@ class RenameViewModel: ObservableObject {
     /// Remove file from list
     func removeFile(_ fileItem: FileItem) {
         // Stop accessing security-scoped resource when removing file
-        if securityScopedAccess[fileItem.id] == true {
-            fileItem.originalPath.stopAccessingSecurityScopedResource()
-            securityScopedAccess.removeValue(forKey: fileItem.id)
-        }
+        stopAccessingSecurityScopedResource(for: fileItem)
         
         fileItems.removeAll { $0.id == fileItem.id }
         updateDisplayOrderIndices()
@@ -251,24 +324,12 @@ class RenameViewModel: ObservableObject {
                     var previewResults: [PreviewResult] = []
                     
                     for (index, fileItem) in items.enumerated() {
-                        let newName = rule.generateFilename(
-                            for: index,
-                            originalExtension: fileItem.extension
+                        let result = await RenameViewModel.createPreviewResult(
+                            for: fileItem,
+                            at: index,
+                            with: rule,
+                            validator: validator
                         )
-                        
-                        // Validate filename
-                        let validation = validator.validate(filename: newName)
-                        let status: PreviewStatus = validation.isValid ? .ok : .invalid
-                        let reason = validation.isValid ? nil : validation.errorMessage
-                        
-                        let result = PreviewResult(
-                            fileItemId: fileItem.id,
-                            originalName: fileItem.originalFilename,
-                            newName: newName,
-                            status: status,
-                            conflictReason: reason
-                        )
-                        
                         previewResults.append(result)
                     }
                     
@@ -277,6 +338,11 @@ class RenameViewModel: ObservableObject {
                 }.value
                 
                 await MainActor.run {
+                    // 현재 fileItems가 비어있거나, 캡처한 items와 다르면 무시
+                    if self.fileItems.isEmpty ||
+                       Set(self.fileItems.map { $0.id }) != Set(items.map { $0.id }) {
+                        return
+                    }
                     self.previewResults = results
                 }
             }
@@ -286,32 +352,28 @@ class RenameViewModel: ObservableObject {
         // For smaller lists, generate synchronously for immediate feedback
         var results: [PreviewResult] = []
         
+        // Capture fileItems before async conflict detection
+        let capturedFileItems = fileItems
+        
         for (index, fileItem) in fileItems.enumerated() {
-            let newName = renameRule.generateFilename(
-                for: index,
-                originalExtension: fileItem.extension
+            let result = Self.createPreviewResult(
+                for: fileItem,
+                at: index,
+                with: renameRule,
+                validator: filenameValidator
             )
-            
-            // Validate filename
-            let validation = filenameValidator.validate(filename: newName)
-            let status: PreviewStatus = validation.isValid ? .ok : .invalid
-            let reason = validation.isValid ? nil : validation.errorMessage
-            
-            let result = PreviewResult(
-                fileItemId: fileItem.id,
-                originalName: fileItem.originalFilename,
-                newName: newName,
-                status: status,
-                conflictReason: reason
-            )
-            
             results.append(result)
         }
         
         // Detect conflicts asynchronously
         Task {
-            let updatedResults = await conflictDetector.detectConflicts(results, fileItems: fileItems)
+            let updatedResults = await conflictDetector.detectConflicts(results, fileItems: capturedFileItems)
             await MainActor.run {
+                // 현재 fileItems가 비어있거나, 캡처한 fileItems와 다르면 무시
+                if self.fileItems.isEmpty ||
+                   Set(self.fileItems.map { $0.id }) != Set(capturedFileItems.map { $0.id }) {
+                    return
+                }
                 self.previewResults = updatedResults
             }
         }
@@ -365,10 +427,7 @@ class RenameViewModel: ObservableObject {
         // Check for permission denied errors and show alert if needed
         if result.failureCount > 0 {
             let hasPermissionError = result.failedItems.contains { failedItem in
-                if case .permissionDenied = failedItem.errorCode {
-                    return true
-                }
-                return false
+                isPermissionError(failedItem.errorCode)
             }
             
             if hasPermissionError {
@@ -383,12 +442,7 @@ class RenameViewModel: ObservableObject {
             let removedItems = fileItems.filter { !failedItemIds.contains($0.id) }
             
             // Stop accessing security-scoped resources for removed items
-            for item in removedItems {
-                if securityScopedAccess[item.id] == true {
-                    item.originalPath.stopAccessingSecurityScopedResource()
-                    securityScopedAccess.removeValue(forKey: item.id)
-                }
-            }
+            stopAccessingSecurityScopedResources(for: removedItems)
             
             fileItems.removeAll { !failedItemIds.contains($0.id) } // Remove all items except failed ones
             
@@ -397,12 +451,7 @@ class RenameViewModel: ObservableObject {
         } else if result.failureCount == 0 {
             // All files renamed successfully - clear the file list
             // Stop accessing all security-scoped resources
-            for item in fileItems {
-                if securityScopedAccess[item.id] == true {
-                    item.originalPath.stopAccessingSecurityScopedResource()
-                }
-            }
-            securityScopedAccess.removeAll()
+            stopAccessingSecurityScopedResources(for: fileItems)
             
             fileItems.removeAll()
             previewResults.removeAll()

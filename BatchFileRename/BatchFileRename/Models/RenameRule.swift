@@ -13,13 +13,15 @@ enum SeparatorOption: String, Codable, CaseIterable {
     case underscore = "_"
     case hyphen = "-"
     case space = " "
+    case custom = "custom"
     
     var displayName: String {
         switch self {
-        case .none: return "None"
-        case .underscore: return "Underscore (_)"
-        case .hyphen: return "Hyphen (-)"
-        case .space: return "Space"
+        case .none: return String(localized: "separator.none")
+        case .underscore: return String(localized: "separator.underscore")
+        case .hyphen: return String(localized: "separator.hyphen")
+        case .space: return String(localized: "separator.space")
+        case .custom: return String(localized: "separator.custom")
         }
     }
     
@@ -29,6 +31,7 @@ enum SeparatorOption: String, Codable, CaseIterable {
         case .underscore: return "_"
         case .hyphen: return "-"
         case .space: return " "
+        case .custom: return "" // RenameRule에서 customSeparator 사용
         }
     }
 }
@@ -40,7 +43,15 @@ struct RenameRule: Codable {
     var stepValue: Int
     var paddingWidth: Int
     var separator: SeparatorOption
+    var customSeparator: String
     var preserveExtension: Bool
+    
+    var separatorString: String {
+        if separator == .custom {
+            return customSeparator
+        }
+        return separator.separatorString
+    }
     
     init(
         prefix: String = "",
@@ -48,6 +59,7 @@ struct RenameRule: Codable {
         stepValue: Int = 1,
         paddingWidth: Int = 3,
         separator: SeparatorOption = .underscore,
+        customSeparator: String = "",
         preserveExtension: Bool = true
     ) {
         self.prefix = prefix
@@ -55,6 +67,7 @@ struct RenameRule: Codable {
         self.stepValue = stepValue
         self.paddingWidth = paddingWidth
         self.separator = separator
+        self.customSeparator = customSeparator
         self.preserveExtension = preserveExtension
     }
     
@@ -69,7 +82,7 @@ struct RenameRule: Codable {
         
         var baseName = prefix
         if !prefix.isEmpty && separator != .none {
-            baseName += separator.separatorString
+            baseName += separatorString
         }
         baseName += numString
         
